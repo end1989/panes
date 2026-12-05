@@ -112,11 +112,15 @@ public partial class Pane : UserControl, IDisposable
         }
         catch
         {
-            // libVLC threw — drop this video and ask for another
+            // libVLC threw — count this video as played (same as OnError, so it
+            // stays in rotation) and ask for another
             Current = null;
+            _queue?.OnFinished(item.FilePath);
             VlcView.Visibility = Visibility.Collapsed;
             EmptyHint.Visibility = Visibility.Visible;
-            Dispatcher.BeginInvoke(() => RequestNext?.Invoke(this));
+            // Background priority: if every file throws, the retries must not starve input
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,
+                () => RequestNext?.Invoke(this));
             return;
         }
         VideoStarted?.Invoke(this, item);
@@ -136,6 +140,7 @@ public partial class Pane : UserControl, IDisposable
     {
         Dispatcher.BeginInvoke(() =>
         {
+            if (_disposed) return;   // grid was rebuilt; the video is already back in the queue
             if (Current is not null) _queue?.OnFinished(Current.FilePath);
             RequestNext?.Invoke(this);
         });
@@ -145,6 +150,7 @@ public partial class Pane : UserControl, IDisposable
     {
         Dispatcher.BeginInvoke(() =>
         {
+            if (_disposed) return;
             if (Current is not null) _queue?.OnFinished(Current.FilePath);
             RequestNext?.Invoke(this);
         });
@@ -183,8 +189,11 @@ public partial class Pane : UserControl, IDisposable
         HoverOverlay.BeginAnimation(OpacityProperty, anim);
     }
 
+    private bool _disposed;
+
     public void Dispose()
     {
+        _disposed = true;
         if (_player is not null)
         {
             _player.EndReached -= OnEndReached;
