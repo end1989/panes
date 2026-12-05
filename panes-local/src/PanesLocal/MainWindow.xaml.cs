@@ -477,8 +477,12 @@ public partial class MainWindow : Window
 
     private void BuildGrid()
     {
+        // The old panes go away with their videos still in flight. Hand those
+        // back to the head of the queue, or they'd never be played again.
+        var playing = _panes.Where(p => p.Current is not null).Select(p => p.Current!).ToList();
         foreach (var p in _panes) p.Dispose();
         _panes.Clear();
+        if (playing.Count > 0) _queue.ReturnToFront(playing);
         PaneGrid.Children.Clear();
         PaneGrid.RowDefinitions.Clear();
         PaneGrid.ColumnDefinitions.Clear();

@@ -56,6 +56,23 @@ public class SharedQueue
         NotifyChanged();
     }
 
+    // Hands videos that were playing back to the head of the queue, in the
+    // given order, so they are the next ones taken.
+    public void ReturnToFront(IEnumerable<VideoItem> items)
+    {
+        var idx = 0;
+        foreach (var item in items)
+        {
+            InFlight.Remove(item.FilePath);
+            _inFlightItems.Remove(item.FilePath);
+            Played.Remove(item.FilePath);
+            var existing = Items.FirstOrDefault(i => i.FilePath == item.FilePath);
+            if (existing is not null) Items.Remove(existing);
+            Items.Insert(Math.Min(idx++, Items.Count), item);
+        }
+        NotifyChanged();
+    }
+
     public void Remove(VideoItem item)
     {
         var existing = Items.FirstOrDefault(i => i.FilePath == item.FilePath);

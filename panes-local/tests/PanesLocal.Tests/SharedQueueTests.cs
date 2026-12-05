@@ -225,6 +225,27 @@ public class SharedQueueTests
     }
 
     [Fact]
+    public void ReturnToFront_PutsInFlightItemsBackAtHeadOfQueueInOrder()
+    {
+        var q = new SharedQueue();
+        q.AddAll(new[] { V("a.mp4"), V("b.mp4"), V("c.mp4"), V("d.mp4") });
+        var a = q.TakeNext()!;
+        var b = q.TakeNext()!;
+        var changed = 0;
+        q.Changed += () => changed++;
+
+        q.ReturnToFront(new[] { a, b });   // the grid was rebuilt under two playing panes
+
+        q.Items.Select(i => i.FilePath).Should().Equal("a.mp4", "b.mp4", "c.mp4", "d.mp4");
+        q.InFlight.Should().BeEmpty();
+        changed.Should().Be(1);
+
+        // and they are really out of in-flight: finishing one later must not mark it played
+        q.OnFinished("a.mp4");
+        q.Played.Should().BeEmpty();
+    }
+
+    [Fact]
     public void MarkInFlight_RecordsItemSoOnFinishedPopulatesPlayed()
     {
         var q = new SharedQueue();
