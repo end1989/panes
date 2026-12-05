@@ -14,8 +14,8 @@
     "dist:appx": "electron-builder --win appx"
   },
   "devDependencies": {
-    "electron": "^35.0.0",
-    "electron-builder": "^26.0.0"
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
     "electron-window-state": "^5.0.3"
@@ -37,11 +37,15 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "appx",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.ico"
@@ -60,8 +64,13 @@
       "displayName": "Panes",
       "applicationId": "Panes",
       "backgroundColor": "#000000",
-      "languages": ["en-US"],
+      "languages": [
+        "en-US"
+      ],
       "showNameOnTiles": true
     }
+  },
+  "overrides": {
+    "tar": "^8.1.3"
   }
 }
